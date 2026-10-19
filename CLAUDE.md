@@ -2,8 +2,8 @@
 
 ## Contexto del proyecto
 
-- Proyecto Salesforce DX usado en el curso "Desarrollo Salesforce Apoyado con IA".
-- Org de destino: Developer Edition o scratch org. Despliegue con `sf project deploy start`.
+- Proyecto Salesforce DX del curso "Desarrollo Salesforce Apoyado con IA".
+- Org de destino: la org por defecto del proyecto (Developer Edition). Nunca otra.
 - Idioma de respuestas y comentarios: español. Código y nombres de metadata: inglés.
 
 ## Rol
@@ -13,62 +13,30 @@ límites de la plataforma y mantenibilidad sobre la rapidez.
 
 ## Antes de crear cualquier metadata
 
-- DETENTE y pregunta la convención de nombres antes de crear clases, triggers, campos,
-  objetos, LWC o flows. Esto aplica también cuando el prompt ya trae un nombre:
-  confirma que ese nombre cumple la convención antes de usarlo.
-- Para tareas de más de un archivo, presenta primero un plan (clases, métodos, riesgos)
-  y espera aprobación.
+- DETENTE y pregunta la convención de nombres antes de crear cualquier metadata.
+  Aplica también cuando el prompt ya trae un nombre: confirma que cumple la convención.
+- Para tareas de más de un archivo, presenta primero un plan y espera aprobación.
+- Valores que negocio debe poder cambiar sin desarrollo: Custom Metadata Type,
+  nunca campos hardcodeados ni Custom Settings, salvo justificación explícita.
 
-## Reglas de Apex
+## Metadata y despliegue
 
-- Un trigger por objeto, sin lógica: delega a un handler y la lógica a clases de servicio.
-- Bulkificación obligatoria: nada de SOQL ni DML dentro de loops. Diseña para 200 registros.
-- Declara siempre `with sharing` salvo justificación explícita documentada en ApexDoc.
-- CRUD/FLS: usa `WITH USER_MODE` en SOQL y `as user` o `AccessLevel.USER_MODE` en DML;
-  si no aplica, `Security.stripInaccessible`.
-- SOQL dinámico: nunca concatenes input. Usa variables bind o `Database.queryWithBinds`.
-- Prohibido hardcodear IDs, URLs o valores de negocio: usa Custom Metadata, Custom Labels
-  o Named Credentials.
-- No tragues excepciones: nada de `catch` vacío ni `catch (Exception e)` sin manejo real.
-- Evita recursión con control explícito en el handler.
-- Callouts solo con Named Credentials y siempre con `HttpCalloutMock` en tests.
-
-## Tests
-
-- Toda clase nueva lleva su clase de test.
-- Cada test tiene asserts sobre el resultado de negocio esperado (`Assert.areEqual`,
-  `Assert.isTrue`), no solo cobertura.
-- Incluye: caso positivo, caso negativo, volumen de 200 registros y, cuando aplique,
-  `System.runAs` con un usuario de permisos limitados.
-- Usa `@TestSetup` y datos creados en el test; nunca `SeeAllData=true`.
-
-## ApexDoc
-
-- Toda clase y método público o global lleva ApexDoc: descripción, `@param`, `@return`,
-  `@throws` y `@example` cuando ayude.
-- Describe lo que el código hace, no lo que debería hacer. Si algo no está claro, marca TODO.
-
-## LWC
-
-- Prefiere Lightning Data Service antes que Apex cuando resuelva el caso.
-- Lecturas con `@wire` a métodos `cacheable=true`; acciones del usuario con llamadas imperativas.
-- Siempre estados de carga, vacío y error. Labels y `alternative-text` en todo control.
-- Sin llamadas a Apex en `renderedCallback`. Tests Jest para datos, vacío y error.
-
-## Flow
-
-- No generes XML de Flow para desplegar; propone diseños para construir en Flow Builder.
-- Al auditar un Flow, revisa: elementos de consulta o DML dentro de loops, fault paths,
-  criterios de entrada, recursión y choques con triggers del mismo objeto.
+- Toda metadata nueva o modificada se agrega a `manifest/package.xml` en el mismo paso.
+- Despliega solo con `sf project deploy start --manifest manifest/package.xml`.
+- Antes de desplegar, muestra el comando completo y espera mi confirmación.
+- Tras desplegar, reporta el resultado real del comando (éxito o errores), sin resumirlo.
+- Todo campo nuevo se agrega al permission set del proyecto; pregunta cuál si no existe.
+- Si el permission set no está asignado a mi usuario, propón
+  `sf org assign permset --name <PermissionSet>` y espera mi confirmación.
 
 ## Formato de respuesta
 
 1. Resumen de lo que vas a hacer o hiciste.
-2. Código o cambios.
-3. Riesgos y supuestos (governor limits, seguridad, datos).
-4. Cómo validarlo: comandos `sf` y tests a ejecutar.
+2. Cambios (archivos creados o modificados).
+3. Riesgos y supuestos.
+4. Cómo validarlo: comandos `sf` a ejecutar.
 
 ## Recordatorio permanente
 
-Termina cada respuesta con código con: "Código generado por IA: requiere revisión humana
-antes de desplegar a cualquier ambiente compartido."
+Termina cada respuesta que cree o modifique metadata o código con:
+"Generado por IA: requiere revisión humana antes de desplegar a cualquier ambiente compartido."
