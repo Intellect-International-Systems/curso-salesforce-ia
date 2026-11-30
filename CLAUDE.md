@@ -7,6 +7,7 @@
 - DETENTE y pregunta la convención de nombres
 - Más de un archivo: plan primero y espera aprobación
 - Cambiable sin desarrollo: Custom Metadata Type
+- Cada requerimiento nuevo debes crear una nueva rama desde Main.
 
 ## Metadata y despliegue
 
