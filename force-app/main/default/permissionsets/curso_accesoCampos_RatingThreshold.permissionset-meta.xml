@@ -9,4 +9,14 @@
         <editable>false</editable>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <field>Account.Tier__c</field>
+        <editable>true</editable>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>Opportunity.Discount__c</field>
+        <editable>true</editable>
+        <readable>true</readable>
+    </fieldPermissions>
 </PermissionSet>
