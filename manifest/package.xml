@@ -4,14 +4,20 @@
         <members>Account.Tier__c</members>
         <members>Opportunity.Discount__c</members>
         <members>Rating_Threshold__mdt.Min_Annual_Revenue__c</members>
+        <members>Tier_Priority__mdt.Priority__c</members>
+        <members>Tier_Priority__mdt.Tier__c</members>
         <name>CustomField</name>
     </types>
     <types>
         <members>Rating_Threshold.Hot</members>
+        <members>Tier_Priority.Bronze</members>
+        <members>Tier_Priority.Gold</members>
+        <members>Tier_Priority.Silver</members>
         <name>CustomMetadata</name>
     </types>
     <types>
         <members>Rating_Threshold__mdt</members>
+        <members>Tier_Priority__mdt</members>
         <name>CustomObject</name>
     </types>
     <types>
