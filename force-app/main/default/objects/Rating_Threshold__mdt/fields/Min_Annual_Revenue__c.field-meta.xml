@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Min_Annual_Revenue__c</fullName>
+    <label>Min Annual Revenue</label>
+    <description
+  >Facturación anual mínima (en la moneda corporativa) para que una cuenta alcance este Rating.</description>
+    <inlineHelpText
+  >Una cuenta con facturación anual superior a este valor alcanza el Rating de este registro.</inlineHelpText>
+    <type>Number</type>
+    <precision>18</precision>
+    <scale>0</scale>
+    <externalId>false</externalId>
+    <unique>false</unique>
+</CustomField>
