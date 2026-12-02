@@ -131,8 +131,8 @@ private class CasePriorityServiceTest {
     );
 
     Test.startTest();
-    c.AccountId = gold.Id;
-    update c;
+    // Solo los campos que cambian: el objeto en memoria no trae lo que puso el trigger.
+    update new Case(Id = c.Id, AccountId = gold.Id);
     Test.stopTest();
 
     Assert.areEqual(
@@ -151,8 +151,7 @@ private class CasePriorityServiceTest {
     String manual = otherThan(priorityByTier.get('Gold'));
 
     Test.startTest();
-    c.Priority = manual;
-    update c;
+    update new Case(Id = c.Id, Priority = manual);
     Test.stopTest();
 
     Assert.areEqual(
@@ -170,8 +169,8 @@ private class CasePriorityServiceTest {
     insert c;
 
     Test.startTest();
-    c.AccountId = null;
-    update c;
+    // Solo los campos que cambian: el objeto en memoria no trae lo que puso el trigger.
+    update new Case(Id = c.Id, AccountId = null);
     Test.stopTest();
 
     Assert.areEqual(
