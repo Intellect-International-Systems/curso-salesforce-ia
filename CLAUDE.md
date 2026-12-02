@@ -17,6 +17,19 @@
 - Reporta el resultado real del comando
 - Campo nuevo: al permission set del proyecto
 
+## Reglas de Apex
+
+- Trigger → handler → servicio
+- Sin SOQL ni DML en loops; 200 registros
+- Custom Metadata con getAll() / getInstance()
+- Update: solo si cambió el dato
+- with sharing; USER_MODE con criterio
+
+## Tests
+
+- Asserts de negocio; 5 casos mínimos
+- Sin SeeAllData; CMDT se lee
+
 ## Formato de respuesta
 
 - Resumen · cambios · riesgos · cómo validarlo
