@@ -4,6 +4,8 @@
         <members>AccountRatingService</members>
         <members>AccountRatingServiceTest</members>
         <members>AccountTriggerHandler</members>
+        <members>TriggerHandler</members>
+        <members>TriggerHandler_Test</members>
         <name>ApexClass</name>
     </types>
     <types>
