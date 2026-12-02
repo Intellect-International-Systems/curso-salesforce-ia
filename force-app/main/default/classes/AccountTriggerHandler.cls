@@ -1,31 +1,25 @@
 /**
- * Handler del trigger de Account: decide qué registros pasan al servicio
- * según el contexto del trigger.
+ * Handler del trigger de Account sobre el framework TriggerHandler
+ * (kevinohara80/sfdc-trigger-framework). El framework detecta el contexto y
+ * llama al método sobrescrito; aquí solo se filtran registros y se delega al servicio.
+ * Bypass: TriggerHandler.bypass('AccountTriggerHandler').
  * Generado por IA: requiere revisión humana.
  */
-public with sharing class AccountTriggerHandler {
-  public void run() {
-    if (!Trigger.isExecuting || !Trigger.isBefore) {
-      return;
-    }
-    if (Trigger.isInsert) {
-      onBeforeInsert((List<Account>) Trigger.new);
-    } else if (Trigger.isUpdate) {
-      onBeforeUpdate(
-        (List<Account>) Trigger.new,
-        (Map<Id, Account>) Trigger.oldMap
-      );
-    }
+public with sharing class AccountTriggerHandler extends TriggerHandler {
+  private List<Account> newAccounts;
+  private Map<Id, Account> oldMap;
+
+  public AccountTriggerHandler() {
+    super();
+    this.newAccounts = (List<Account>) Trigger.new;
+    this.oldMap = (Map<Id, Account>) Trigger.oldMap;
   }
 
-  private void onBeforeInsert(List<Account> newAccounts) {
+  protected override void beforeInsert() {
     AccountRatingService.applyHotRating(newAccounts);
   }
 
-  private void onBeforeUpdate(
-    List<Account> newAccounts,
-    Map<Id, Account> oldMap
-  ) {
+  protected override void beforeUpdate() {
     // Solo se evalúan las cuentas cuyo AnnualRevenue cambió.
     List<Account> revenueChanged = new List<Account>();
     for (Account acc : newAccounts) {
