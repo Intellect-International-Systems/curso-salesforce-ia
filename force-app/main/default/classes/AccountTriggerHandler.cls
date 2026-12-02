@@ -3,15 +3,28 @@
  * (kevinohara80/sfdc-trigger-framework). El framework detecta el contexto y
  * llama al método sobrescrito; aquí solo se filtran registros y se delega al servicio.
  * Bypass: TriggerHandler.bypass('AccountTriggerHandler').
+ *
+ * Variables de contexto disponibles por evento:
+ *   before insert : newAccounts                     (editables, sin Id)
+ *   before update : newAccounts, newMap, oldAccounts, oldMap (newAccounts editables)
+ *   before delete : oldAccounts, oldMap             (solo lectura; addError para bloquear)
+ *   after insert  : newAccounts, newMap             (solo lectura, ya con Id)
+ *   after update  : newAccounts, newMap, oldAccounts, oldMap (solo lectura)
+ *   after delete  : oldAccounts, oldMap             (solo lectura)
+ *   after undelete: newAccounts, newMap             (solo lectura)
  * Generado por IA: requiere revisión humana.
  */
 public with sharing class AccountTriggerHandler extends TriggerHandler {
   private List<Account> newAccounts;
+  private Map<Id, Account> newMap;
+  private List<Account> oldAccounts;
   private Map<Id, Account> oldMap;
 
   public AccountTriggerHandler() {
     super();
     this.newAccounts = (List<Account>) Trigger.new;
+    this.newMap = (Map<Id, Account>) Trigger.newMap;
+    this.oldAccounts = (List<Account>) Trigger.old;
     this.oldMap = (Map<Id, Account>) Trigger.oldMap;
   }
 
@@ -30,5 +43,25 @@ public with sharing class AccountTriggerHandler extends TriggerHandler {
     if (!revenueChanged.isEmpty()) {
       AccountRatingService.applyHotRating(revenueChanged);
     }
+  }
+
+  protected override void beforeDelete() {
+    // Sin lógica por ahora. Disponible: oldAccounts, oldMap.
+  }
+
+  protected override void afterInsert() {
+    // Sin lógica por ahora. Disponible: newAccounts, newMap.
+  }
+
+  protected override void afterUpdate() {
+    // Sin lógica por ahora. Disponible: newAccounts, newMap, oldAccounts, oldMap.
+  }
+
+  protected override void afterDelete() {
+    // Sin lógica por ahora. Disponible: oldAccounts, oldMap.
+  }
+
+  protected override void afterUndelete() {
+    // Sin lógica por ahora. Disponible: newAccounts, newMap.
   }
 }

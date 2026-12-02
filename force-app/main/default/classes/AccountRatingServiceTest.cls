@@ -171,6 +171,33 @@ private class AccountRatingServiceTest {
   }
 
   @IsTest
+  static void deleteAndUndeleteKeepRating() {
+    Account acc = buildAccount('DeleteUndelete', hotThreshold() + 1, 'Cold');
+    insert acc;
+
+    Test.startTest();
+    delete acc;
+    Integer activeAfterDelete = [
+      SELECT COUNT()
+      FROM Account
+      WHERE Id = :acc.Id
+    ];
+    undelete acc;
+    Test.stopTest();
+
+    Assert.areEqual(
+      0,
+      activeAfterDelete,
+      'El borrado no debe bloquearse: la cuenta sale de los registros activos'
+    );
+    Assert.areEqual(
+      'Hot',
+      reload(acc.Id).Rating,
+      'Al recuperar la cuenta conserva el Rating Hot que tenía'
+    );
+  }
+
+  @IsTest
   static void bulkInsertAndUpdate200Records() {
     Decimal threshold = hotThreshold();
     List<Account> accounts = new List<Account>();
