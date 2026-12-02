@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>curso_OpportunityBadPracticesTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>curso_OpportunityBadPractices</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
         <members>Account.Tier__c</members>
         <members>Opportunity.Discount__c</members>
         <members>Rating_Threshold__mdt.Min_Annual_Revenue__c</members>
