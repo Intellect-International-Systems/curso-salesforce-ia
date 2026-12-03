@@ -3,6 +3,8 @@
  * - Tier__c y AnnualRevenue: LDS (getRecord).
  * - Casos abiertos: LDS (getRelatedListRecords con IsClosed = false).
  * - Umbral: Apex cacheable, porque la UI API no lee Custom Metadata.
+ * - Edición de AnnualRevenue: modal c-account-revenue-edit-modal (LDS); el botón
+ *   solo aparece si el usuario puede actualizar el campo (getObjectInfo).
  * Generado por IA: requiere revisión humana.
  */
 import { LightningElement, api, wire } from "lwc";
@@ -11,11 +13,15 @@ import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import {
   getRecord,
   getFieldValue,
-  getFieldDisplayValue
+  getFieldDisplayValue,
+  notifyRecordUpdateAvailable
 } from "lightning/uiRecordApi";
+import { getObjectInfo } from "lightning/uiObjectInfoApi";
 import { getRelatedListRecords } from "lightning/uiRelatedListApi";
 import getKeyClientThreshold from "@salesforce/apex/AccountKeyClientController.getKeyClientThreshold";
+import AccountRevenueEditModal from "c/accountRevenueEditModal";
 
+import ACCOUNT_OBJECT from "@salesforce/schema/Account";
 import TIER_FIELD from "@salesforce/schema/Account.Tier__c";
 import ANNUAL_REVENUE_FIELD from "@salesforce/schema/Account.AnnualRevenue";
 
@@ -32,6 +38,9 @@ import AKC_NoOpenCases from "@salesforce/label/c.AKC_NoOpenCases";
 import AKC_NoSubject from "@salesforce/label/c.AKC_NoSubject";
 import AKC_ErrorTitle from "@salesforce/label/c.AKC_ErrorTitle";
 import AKC_GenericError from "@salesforce/label/c.AKC_GenericError";
+import AKC_AnnualRevenue from "@salesforce/label/c.AKC_AnnualRevenue";
+import AKC_EditRevenue from "@salesforce/label/c.AKC_EditRevenue";
+import AKC_RevenueUpdated from "@salesforce/label/c.AKC_RevenueUpdated";
 
 const ACCOUNT_FIELDS = [TIER_FIELD, ANNUAL_REVENUE_FIELD];
 const CASE_FIELDS = [
@@ -75,7 +84,9 @@ export default class AccountKeyClientPanel extends NavigationMixin(
     AKC_ThresholdReached,
     AKC_ThresholdNotConfigured,
     AKC_OpenCases,
-    AKC_NoOpenCases
+    AKC_NoOpenCases,
+    AKC_AnnualRevenue,
+    AKC_EditRevenue
   };
 
   account;
@@ -84,6 +95,7 @@ export default class AccountKeyClientPanel extends NavigationMixin(
   cases = [];
   hasMoreCases = false;
   casesLoaded = false;
+  canEditRevenue = false;
   /** Mensajes ya notificados: evita repetir el mismo toast en cada refresco del wire. */
   notifiedErrors = new Set();
 
@@ -95,6 +107,13 @@ export default class AccountKeyClientPanel extends NavigationMixin(
       this.account = undefined;
       this.notifyError(error);
     }
+  }
+
+  @wire(getObjectInfo, { objectApiName: ACCOUNT_OBJECT })
+  wiredObjectInfo({ data }) {
+    const fieldInfo = data?.fields?.[ANNUAL_REVENUE_FIELD.fieldApiName];
+    // Si falla getObjectInfo, el botón queda oculto: es solo un atajo de edición.
+    this.canEditRevenue = fieldInfo?.updateable === true;
   }
 
   @wire(getKeyClientThreshold)
@@ -158,6 +177,13 @@ export default class AccountKeyClientPanel extends NavigationMixin(
     return typeof value === "number" ? value : 0;
   }
 
+  /** Valor real para mostrar (null si la cuenta no tiene facturación). */
+  get annualRevenueValue() {
+    return this.account
+      ? getFieldValue(this.account, ANNUAL_REVENUE_FIELD)
+      : null;
+  }
+
   get hasThreshold() {
     return typeof this.threshold === "number";
   }
@@ -204,6 +230,27 @@ export default class AccountKeyClientPanel extends NavigationMixin(
         actionName: "view"
       }
     });
+  }
+
+  async handleEditRevenue() {
+    try {
+      const result = await AccountRevenueEditModal.open({
+        size: "small",
+        label: AKC_EditRevenue,
+        recordId: this.recordId
+      });
+      if (!result?.saved) {
+        return;
+      }
+      // record-edit-form ya actualiza la caché de LDS; esto asegura el refresco
+      // del resto de componentes de la página que leen el mismo registro.
+      await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+      this.dispatchEvent(
+        new ShowToastEvent({ title: AKC_RevenueUpdated, variant: "success" })
+      );
+    } catch (error) {
+      this.notifyError(error);
+    }
   }
 
   notifyError(error) {

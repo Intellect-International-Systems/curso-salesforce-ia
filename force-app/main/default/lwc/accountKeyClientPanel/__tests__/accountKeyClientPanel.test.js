@@ -4,7 +4,9 @@
  */
 import { createElement } from "lwc";
 import AccountKeyClientPanel, { reduceError } from "c/accountKeyClientPanel";
-import { getRecord } from "lightning/uiRecordApi";
+import { getRecord, notifyRecordUpdateAvailable } from "lightning/uiRecordApi";
+import { getObjectInfo } from "lightning/uiObjectInfoApi";
+import AccountRevenueEditModal from "c/accountRevenueEditModal";
 import { getRelatedListRecords } from "lightning/uiRelatedListApi";
 import getKeyClientThreshold from "@salesforce/apex/AccountKeyClientController.getKeyClientThreshold";
 
@@ -32,7 +34,29 @@ jest.mock(
   { virtual: true }
 );
 
+jest.mock("c/accountRevenueEditModal", () => ({
+  __esModule: true,
+  default: { open: jest.fn() }
+}));
+
 const THRESHOLD = 1000000;
+
+function objectInfo(updateable) {
+  return {
+    apiName: "Account",
+    fields: { AnnualRevenue: { apiName: "AnnualRevenue", updateable } }
+  };
+}
+
+/** Panel cargado con un usuario que puede editar AnnualRevenue. */
+async function createLoadedComponent(annualRevenue = 400000) {
+  const element = createComponent();
+  getRecord.emit(accountRecord("Gold", annualRevenue));
+  getKeyClientThreshold.emit(THRESHOLD);
+  getObjectInfo.emit(objectInfo(true));
+  await flush();
+  return element;
+}
 
 function accountRecord(tier, annualRevenue) {
   return {
@@ -226,5 +250,91 @@ describe("c-account-key-client-panel", () => {
     expect(mockNavigate.mock.calls[0][0].attributes.recordId).toBe(
       "500000000000001AAA"
     );
+  });
+
+  describe("edición de facturación anual", () => {
+    it("muestra la facturación y el botón de editar si el campo es editable", async () => {
+      const element = await createLoadedComponent(400000);
+      const number = q(element, "revenue").querySelector(
+        "lightning-formatted-number"
+      );
+      expect(number.value).toBe(400000);
+      const button = q(element, "edit-revenue");
+      expect(button).not.toBeNull();
+      expect(button.alternativeText).toBe("c.AKC_EditRevenue");
+    });
+
+    it("oculta el botón si el usuario no puede actualizar el campo", async () => {
+      const element = createComponent();
+      getRecord.emit(accountRecord("Gold", 400000));
+      getKeyClientThreshold.emit(THRESHOLD);
+      getObjectInfo.emit(objectInfo(false));
+      await flush();
+
+      expect(q(element, "revenue")).not.toBeNull();
+      expect(q(element, "edit-revenue")).toBeNull();
+    });
+
+    it("abre el modal con la cuenta actual", async () => {
+      AccountRevenueEditModal.open.mockResolvedValue({ saved: false });
+      const element = await createLoadedComponent();
+
+      q(element, "edit-revenue").click();
+      await flush();
+
+      expect(AccountRevenueEditModal.open).toHaveBeenCalledTimes(1);
+      expect(AccountRevenueEditModal.open.mock.calls[0][0].recordId).toBe(
+        "001000000000001AAA"
+      );
+    });
+
+    it("tras guardar refresca el registro y muestra toast de éxito", async () => {
+      AccountRevenueEditModal.open.mockResolvedValue({ saved: true });
+      const element = await createLoadedComponent();
+      const handler = jest.fn();
+      element.addEventListener(SHOW_TOAST, handler);
+
+      q(element, "edit-revenue").click();
+      await flush();
+      await flush();
+
+      expect(notifyRecordUpdateAvailable).toHaveBeenCalledWith([
+        { recordId: "001000000000001AAA" }
+      ]);
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(handler.mock.calls[0][0].detail.variant).toBe("success");
+      expect(handler.mock.calls[0][0].detail.title).toBe(
+        "c.AKC_RevenueUpdated"
+      );
+    });
+
+    it("al cancelar no refresca ni muestra toast", async () => {
+      AccountRevenueEditModal.open.mockResolvedValue({ saved: false });
+      const element = await createLoadedComponent();
+      const handler = jest.fn();
+      element.addEventListener(SHOW_TOAST, handler);
+
+      q(element, "edit-revenue").click();
+      await flush();
+
+      expect(notifyRecordUpdateAvailable).not.toHaveBeenCalled();
+      expect(handler).not.toHaveBeenCalled();
+    });
+
+    it("si el modal falla muestra un toast de error legible", async () => {
+      AccountRevenueEditModal.open.mockRejectedValue(
+        new Error("No se pudo abrir")
+      );
+      const element = await createLoadedComponent();
+      const handler = jest.fn();
+      element.addEventListener(SHOW_TOAST, handler);
+
+      q(element, "edit-revenue").click();
+      await flush();
+
+      expect(handler).toHaveBeenCalledTimes(1);
+      expect(handler.mock.calls[0][0].detail.variant).toBe("error");
+      expect(handler.mock.calls[0][0].detail.message).toBe("No se pudo abrir");
+    });
   });
 });

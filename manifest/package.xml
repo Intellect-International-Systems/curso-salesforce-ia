@@ -23,6 +23,9 @@
         <name>CustomField</name>
     </types>
     <types>
+        <members>AKC_AnnualRevenue</members>
+        <members>AKC_Cancel</members>
+        <members>AKC_EditRevenue</members>
         <members>AKC_ErrorTitle</members>
         <members>AKC_Gap</members>
         <members>AKC_GenericError</members>
@@ -32,6 +35,8 @@
         <members>AKC_NoTier</members>
         <members>AKC_NotKeyClient</members>
         <members>AKC_OpenCases</members>
+        <members>AKC_RevenueUpdated</members>
+        <members>AKC_Save</members>
         <members>AKC_ThresholdNotConfigured</members>
         <members>AKC_ThresholdReached</members>
         <members>AKC_Tier</members>
@@ -52,6 +57,7 @@
     </types>
     <types>
         <members>accountKeyClientPanel</members>
+        <members>accountRevenueEditModal</members>
         <name>LightningComponentBundle</name>
     </types>
     <types>

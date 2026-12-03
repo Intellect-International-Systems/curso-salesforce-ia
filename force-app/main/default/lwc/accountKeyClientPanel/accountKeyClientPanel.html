@@ -11,6 +11,28 @@
         <dl class="slds-list_horizontal slds-wrap">
           <dt class="slds-item_label slds-text-color_weak">{label.AKC_Tier}</dt>
           <dd class="slds-item_detail" data-id="tier">{tier}</dd>
+          <dt class="slds-item_label slds-text-color_weak">
+            {label.AKC_AnnualRevenue}
+          </dt>
+          <dd class="slds-item_detail" data-id="revenue">
+            <lightning-formatted-number
+              value={annualRevenueValue}
+              format-style="currency"
+              maximum-fraction-digits="0"
+            ></lightning-formatted-number>
+            <template lwc:if={canEditRevenue}>
+              <lightning-button-icon
+                icon-name="utility:edit"
+                variant="bare"
+                size="small"
+                alternative-text={label.AKC_EditRevenue}
+                title={label.AKC_EditRevenue}
+                onclick={handleEditRevenue}
+                class="slds-var-m-left_x-small"
+                data-id="edit-revenue"
+              ></lightning-button-icon>
+            </template>
+          </dd>
         </dl>
 
         <template lwc:if={hasThreshold}>

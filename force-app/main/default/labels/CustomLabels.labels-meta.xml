@@ -96,4 +96,41 @@
         <value
     >Ocurrió un error inesperado. Inténtalo de nuevo o contacta al administrador.</value>
     </labels>
+    <labels>
+        <fullName>AKC_AnnualRevenue</fullName>
+        <language>es_MX</language>
+        <protected>false</protected>
+        <shortDescription>Etiqueta de la facturación anual</shortDescription>
+        <value>Facturación anual</value>
+    </labels>
+    <labels>
+        <fullName>AKC_EditRevenue</fullName>
+        <language>es_MX</language>
+        <protected>false</protected>
+        <shortDescription
+    >Botón y título del modal para editar la facturación</shortDescription>
+        <value>Editar facturación anual</value>
+    </labels>
+    <labels>
+        <fullName>AKC_Save</fullName>
+        <language>es_MX</language>
+        <protected>false</protected>
+        <shortDescription>Botón guardar del modal</shortDescription>
+        <value>Guardar</value>
+    </labels>
+    <labels>
+        <fullName>AKC_Cancel</fullName>
+        <language>es_MX</language>
+        <protected>false</protected>
+        <shortDescription>Botón cancelar del modal</shortDescription>
+        <value>Cancelar</value>
+    </labels>
+    <labels>
+        <fullName>AKC_RevenueUpdated</fullName>
+        <language>es_MX</language>
+        <protected>false</protected>
+        <shortDescription
+    >Toast al guardar la facturación anual</shortDescription>
+        <value>Facturación anual actualizada</value>
+    </labels>
 </CustomLabels>
