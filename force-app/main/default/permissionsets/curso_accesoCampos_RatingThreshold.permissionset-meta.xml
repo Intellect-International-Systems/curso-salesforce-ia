@@ -3,6 +3,10 @@
     <label>curso_accesoCampos Rating Threshold</label>
     <description
   >Acceso de lectura a los campos de Rating_Threshold__mdt del proyecto curso-salesforce-ia.</description>
+    <classAccesses>
+        <apexClass>AccountKeyClientController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <fieldPermissions>
         <field>Rating_Threshold__mdt.Min_Annual_Revenue__c</field>

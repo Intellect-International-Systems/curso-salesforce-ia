@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
+        <members>AccountKeyClientController</members>
+        <members>AccountKeyClientControllerTest</members>
         <members>CasePriorityService</members>
         <members>CasePriorityServiceTest</members>
         <members>CaseTriggerHandler</members>
@@ -21,6 +23,27 @@
         <name>CustomField</name>
     </types>
     <types>
+        <members>AKC_AnnualRevenue</members>
+        <members>AKC_Cancel</members>
+        <members>AKC_EditRevenue</members>
+        <members>AKC_ErrorTitle</members>
+        <members>AKC_Gap</members>
+        <members>AKC_GenericError</members>
+        <members>AKC_KeyClient</members>
+        <members>AKC_NoOpenCases</members>
+        <members>AKC_NoSubject</members>
+        <members>AKC_NoTier</members>
+        <members>AKC_NotKeyClient</members>
+        <members>AKC_OpenCases</members>
+        <members>AKC_RevenueUpdated</members>
+        <members>AKC_Save</members>
+        <members>AKC_ThresholdNotConfigured</members>
+        <members>AKC_ThresholdReached</members>
+        <members>AKC_Tier</members>
+        <members>AKC_Title</members>
+        <name>CustomLabel</name>
+    </types>
+    <types>
         <members>Rating_Threshold.Hot</members>
         <members>Tier_Priority.Bronze</members>
         <members>Tier_Priority.Gold</members>
@@ -31,6 +54,11 @@
         <members>Rating_Threshold__mdt</members>
         <members>Tier_Priority__mdt</members>
         <name>CustomObject</name>
+    </types>
+    <types>
+        <members>accountKeyClientPanel</members>
+        <members>accountRevenueEditModal</members>
+        <name>LightningComponentBundle</name>
     </types>
     <types>
         <members>curso_accesoCampos_RatingThreshold</members>
