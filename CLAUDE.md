@@ -17,6 +17,20 @@
 - Reporta el resultado real del comando
 - Campo nuevo: al permission set del proyecto
 
+## Reglas de Apex
+
+- Trigger → handler → servicio
+- Sin SOQL ni DML en loops; 200 registros
+- Custom Metadata con getAll() / getInstance()
+- Update: solo si cambió el dato
+- with sharing; USER_MODE con criterio
+- Código: deploy con RunSpecifiedTests
+
+## Tests · nueva
+
+- Asserts de negocio; 5 casos mínimos
+- Sin SeeAllData; CMDT se lee
+
 ## Lightning Web Components
 
 ### Estructura y nombres
@@ -25,7 +39,7 @@
 - Un componente = una responsabilidad; si pasa de unas 300 líneas, divídelo
 - `isExposed` solo si el componente va en App Builder; declara `targets` explícitos
 
-### Datos y Apex
+### Datos LWC
 
 - Primero Lightning Data Service (`lightning-record-form`, `getRecord`, `updateRecord`)
 - Apex solo si LDS no alcanza; los métodos `@AuraEnabled(cacheable=true)` solo leen
