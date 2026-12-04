@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Min_Amount__c</fullName>
+    <label>Min Amount</label>
+    <description
+  >Monto mínimo (moneda corporativa) a partir del cual una oportunidad abierta se evalúa como estancada.</description>
+    <inlineHelpText
+  >Oportunidades con Amount mayor o igual a este valor se evalúan.</inlineHelpText>
+    <type>Number</type>
+    <precision>16</precision>
+    <scale>2</scale>
+    <required>false</required>
+    <externalId>false</externalId>
+    <unique>false</unique>
+</CustomField>

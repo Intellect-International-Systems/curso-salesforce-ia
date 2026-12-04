@@ -17,7 +17,11 @@
     <types>
         <members>Account.Tier__c</members>
         <members>Opportunity.Discount__c</members>
+        <members>Opportunity.Stale_Alert_Stage__c</members>
         <members>Rating_Threshold__mdt.Min_Annual_Revenue__c</members>
+        <members
+    >Stale_Opportunity_Rule__mdt.Days_Without_Stage_Change__c</members>
+        <members>Stale_Opportunity_Rule__mdt.Min_Amount__c</members>
         <members>Tier_Priority__mdt.Priority__c</members>
         <members>Tier_Priority__mdt.Tier__c</members>
         <name>CustomField</name>
@@ -41,10 +45,13 @@
         <members>AKC_ThresholdReached</members>
         <members>AKC_Tier</members>
         <members>AKC_Title</members>
+        <members>SOA_NotificationBody</members>
+        <members>SOA_NotificationTitle</members>
         <name>CustomLabel</name>
     </types>
     <types>
         <members>Rating_Threshold.Hot</members>
+        <members>Stale_Opportunity_Rule.Default</members>
         <members>Tier_Priority.Bronze</members>
         <members>Tier_Priority.Gold</members>
         <members>Tier_Priority.Silver</members>
@@ -52,13 +59,22 @@
     </types>
     <types>
         <members>Rating_Threshold__mdt</members>
+        <members>Stale_Opportunity_Rule__mdt</members>
         <members>Tier_Priority__mdt</members>
         <name>CustomObject</name>
+    </types>
+    <types>
+        <members>SOA_Stale_Opportunity_Alert</members>
+        <name>Flow</name>
     </types>
     <types>
         <members>accountKeyClientPanel</members>
         <members>accountRevenueEditModal</members>
         <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>Stale_Opportunity_Alert</members>
+        <name>CustomNotificationType</name>
     </types>
     <types>
         <members>curso_accesoCampos_RatingThreshold</members>
