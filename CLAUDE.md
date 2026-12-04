@@ -26,7 +26,7 @@
 - with sharing; USER_MODE con criterio
 - Código: deploy con RunSpecifiedTests
 
-## Tests · nueva
+## Tests
 
 - Asserts de negocio; 5 casos mínimos
 - Sin SeeAllData; CMDT se lee
@@ -62,6 +62,16 @@
 ### Pruebas
 
 - Cada componente lleva su test Jest en `__tests__/`
+
+## Flow
+
+- Pregunta al usuario si quiere una guia paso a paso para crear el flow o si creas el xml completo
+- Pregunta lo que no está precisado
+- Justifica el tipo de Flow
+- Valores en Custom Metadata
+- Sin datos dentro de loops
+- Fault path en cada elemento
+- Criterios, recursión y choques
 
 ## Formato de respuesta
 
