@@ -3,14 +3,15 @@
     <actionCalls>
         <name>Send_Notification</name>
         <label>Send Notification</label>
-        <locationX>176</locationX>
-        <locationY>1020</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <connector>
             <targetReference>Update_Opportunity</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Handle_Fault</targetReference>
         </faultConnector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -44,13 +45,16 @@
                 <elementReference>$Record.Id</elementReference>
             </value>
         </inputParameters>
+        <nameSegment>customNotificationAction</nameSegment>
+        <offset>0</offset>
     </actionCalls>
     <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>Add_Manager</name>
         <label>Add Manager</label>
-        <locationX>308</locationX>
-        <locationY>900</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>v_RecipientIds</assignToReference>
             <operator>Add</operator>
@@ -65,8 +69,8 @@
     <assignments>
         <name>Add_Owner</name>
         <label>Add Owner</label>
-        <locationX>176</locationX>
-        <locationY>660</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>v_RecipientIds</assignToReference>
             <operator>Add</operator>
@@ -83,8 +87,8 @@
     >Destino común de todos los fault paths: guarda el mensaje de error del elemento que falló.</description>
         <name>Handle_Fault</name>
         <label>Handle Fault</label>
-        <locationX>700</locationX>
-        <locationY>660</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>v_FaultMessage</assignToReference>
             <operator>Assign</operator>
@@ -114,8 +118,8 @@
     <decisions>
         <name>Has_Manager</name>
         <label>Has Manager?</label>
-        <locationX>176</locationX>
-        <locationY>780</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <defaultConnector>
             <targetReference>Send_Notification</targetReference>
         </defaultConnector>
@@ -139,8 +143,8 @@
     <decisions>
         <name>Is_Stale</name>
         <label>Is Stale?</label>
-        <locationX>176</locationX>
-        <locationY>420</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <defaultConnectorLabel>No estancada</defaultConnectorLabel>
         <rules>
             <name>Stale</name>
@@ -161,8 +165,8 @@
     <decisions>
         <name>Rule_Found</name>
         <label>Rule Found?</label>
-        <locationX>176</locationX>
-        <locationY>300</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <defaultConnectorLabel>Sin regla</defaultConnectorLabel>
         <rules>
             <name>Rule_Exists</name>
@@ -237,7 +241,7 @@
     <processMetadataValues>
         <name>CanvasMode</name>
         <value>
-            <stringValue>FREE_FORM_CANVAS</stringValue>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
         </value>
     </processMetadataValues>
     <processMetadataValues>
@@ -250,14 +254,15 @@
     <recordLookups>
         <name>Get_Notification_Type</name>
         <label>Get Notification Type</label>
-        <locationX>176</locationX>
-        <locationY>540</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound
     >false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Add_Owner</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Handle_Fault</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -276,14 +281,15 @@
     <recordLookups>
         <name>Get_Rule</name>
         <label>Get Rule</label>
-        <locationX>176</locationX>
-        <locationY>180</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound
     >false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Rule_Found</targetReference>
         </connector>
         <faultConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>Handle_Fault</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
@@ -301,8 +307,8 @@
     <recordUpdates>
         <name>Update_Opportunity</name>
         <label>Update Opportunity</label>
-        <locationX>176</locationX>
-        <locationY>1140</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <faultConnector>
             <targetReference>Handle_Fault</targetReference>
         </faultConnector>
@@ -323,7 +329,7 @@
         <object>Opportunity</object>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Get_Rule</targetReference>
@@ -338,13 +344,15 @@
         </filters>
         <object>Opportunity</object>
         <schedule>
+            <dayOfMonthToRun>0</dayOfMonthToRun>
             <frequency>Daily</frequency>
+            <frequencyNumber>0</frequencyNumber>
             <startDate>2026-12-05</startDate>
             <startTime>07:00:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <name>v_FaultMessage</name>
         <dataType>String</dataType>
