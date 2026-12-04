@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
     <labels>
+        <fullName>Account_Description_Not_Found</fullName>
+        <language>es_MX</language>
+        <protected>false</protected>
+        <shortDescription
+    >Cuenta no encontrada al actualizar descripción</shortDescription>
+        <value>No se encontró la cuenta o no tienes acceso a ella.</value>
+    </labels>
+    <labels>
         <fullName>AKC_Title</fullName>
         <language>es_MX</language>
         <protected>false</protected>
