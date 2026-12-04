@@ -133,4 +133,21 @@
     >Toast al guardar la facturación anual</shortDescription>
         <value>Facturación anual actualizada</value>
     </labels>
+    <labels>
+        <fullName>SOA_NotificationTitle</fullName>
+        <language>es_MX</language>
+        <protected>false</protected>
+        <shortDescription
+    >Título del aviso de oportunidad estancada</shortDescription>
+        <value>Oportunidad grande estancada</value>
+    </labels>
+    <labels>
+        <fullName>SOA_NotificationBody</fullName>
+        <language>es_MX</language>
+        <protected>false</protected>
+        <shortDescription
+    >Cuerpo del aviso de oportunidad estancada</shortDescription>
+        <value
+    >La oportunidad {0} lleva más de {1} días en la etapa {2} sin cambios.</value>
+    </labels>
 </CustomLabels>

@@ -23,4 +23,19 @@
         <editable>true</editable>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <field>Opportunity.Stale_Alert_Stage__c</field>
+        <editable>true</editable>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>Stale_Opportunity_Rule__mdt.Min_Amount__c</field>
+        <editable>false</editable>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>Stale_Opportunity_Rule__mdt.Days_Without_Stage_Change__c</field>
+        <editable>false</editable>
+        <readable>true</readable>
+    </fieldPermissions>
 </PermissionSet>
