@@ -1,0 +1,42 @@
+<template>
+  <lightning-modal-header
+    label={labels.AKC_EditRevenue}
+  ></lightning-modal-header>
+  <lightning-modal-body>
+    <template lwc:if={isSaving}>
+      <lightning-spinner
+        alternative-text={labels.AKC_Save}
+        size="small"
+      ></lightning-spinner>
+    </template>
+    <lightning-record-edit-form
+      lwc:ref="form"
+      record-id={recordId}
+      object-api-name={objectApiName}
+      onsuccess={handleSuccess}
+      onerror={handleError}
+    >
+      <lightning-messages></lightning-messages>
+      <lightning-input-field
+        field-name={revenueField}
+        data-id="revenue-field"
+      ></lightning-input-field>
+    </lightning-record-edit-form>
+  </lightning-modal-body>
+  <lightning-modal-footer>
+    <lightning-button
+      label={labels.AKC_Cancel}
+      disabled={isSaving}
+      onclick={handleCancel}
+      data-id="cancel"
+    ></lightning-button>
+    <lightning-button
+      variant="brand"
+      label={labels.AKC_Save}
+      disabled={isSaving}
+      onclick={handleSave}
+      class="slds-var-m-left_x-small"
+      data-id="save"
+    ></lightning-button>
+  </lightning-modal-footer>
+</template>
