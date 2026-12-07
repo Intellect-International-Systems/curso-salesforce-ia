@@ -3,6 +3,9 @@
     <types>
         <members>AccountKeyClientController</members>
         <members>AccountKeyClientControllerTest</members>
+        <members>AccountRatingService</members>
+        <members>AccountRatingServiceTest</members>
+        <members>AccountTriggerHandler</members>
         <members>CasePriorityService</members>
         <members>CasePriorityServiceTest</members>
         <members>CaseTriggerHandler</members>
@@ -11,6 +14,7 @@
         <name>ApexClass</name>
     </types>
     <types>
+        <members>AccountTrigger</members>
         <members>CaseTrigger</members>
         <name>ApexTrigger</name>
     </types>

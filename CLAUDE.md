@@ -77,6 +77,11 @@
 
 - Resumen · cambios · riesgos · cómo validarlo
 
+## Documentación
+
+- Si piden documentar (clase, trigger, LWC, Flow, OmniStudio o funcionalidad completa) o diagramar componentes: usa la skill documentar-salesforce
+- Documentar no modifica metadata ni despliega
+
 ## Recordatorio permanente
 
 - Generado por IA: requiere revisión humana
