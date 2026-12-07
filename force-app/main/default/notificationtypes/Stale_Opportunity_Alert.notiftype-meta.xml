@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Stale Opportunity Alert</customNotifTypeName>
+    <description
+  >Aviso al owner y a su gerente cuando una oportunidad grande lleva N días sin cambiar de etapa.</description>
+    <desktop>true</desktop>
+    <masterLabel>Stale Opportunity Alert</masterLabel>
+    <mobile>true</mobile>
+</CustomNotificationType>
