@@ -11,8 +11,8 @@
 | 1   | Conectar el MCP de Jira y leer el ticket                     | MCP Atlassian                       |
 | 2   | Reproducir el error para entenderlo y capturar el log        | `sf` CLI                            |
 | 3   | Claude navega a la cuenta, reproduce y saca capturas         | Navegador (Chrome / Playwright MCP) |
-| 4   | Analizar el bug y obtener un plan                            | Skill / subagente de análisis       |
-| 5   | Implementar el fix con el plan                               | Claude Code (o subagente)           |
+| 4   | Analizar el bug y obtener un plan                            | Skill `analizar-bug`                |
+| 5   | Implementar el fix con el plan                               | Skill `resolver-bug`                |
 | 6   | Validar y cerrar                                             | Deploy + repetir paso 2/3           |
 
 ---
@@ -135,15 +135,15 @@ Resultado: `docs/bugs/<CLAVE-123>-plan.md` con causa raíz y plan. No modifica c
 
 ## 5. Implementar el fix
 
-**Con subagente (se crea en vivo en la clase)**
+**Con skill (se crea en vivo en la clase)**
 
-Crear `.claude/agents/implementador-salesforce.md` (o con `/agents`) y luego:
+Crear `.claude/skills/resolver-bug/SKILL.md` y luego:
 
-> Usa el subagente implementador-salesforce con el plan `docs/bugs/<CLAVE-123>-plan.md`.
+> /resolver-bug docs/bugs/<CLAVE-123>-plan.md
 
-Punto de clase: el subagente trabaja solo con el plan (contexto aislado) y devuelve el comando de deploy sin ejecutarlo.
+Punto de clase: una skill analiza y deja el plan; tú lo revisas y apruebas; otra skill lo implementa y espera tu confirmación para el deploy.
 
-**Sin subagente — prompt**
+**Sin skill — prompt**
 
 > Implementa el plan aprobado. Agrega el test que habría detectado el bug. Muéstrame el comando de deploy antes de ejecutarlo.
 
