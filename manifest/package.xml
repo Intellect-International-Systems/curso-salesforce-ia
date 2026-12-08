@@ -5,6 +5,8 @@
         <members>AccountKeyClientControllerTest</members>
         <members>AccountRatingService</members>
         <members>AccountRatingServiceTest</members>
+        <members>AccountTierService</members>
+        <members>AccountTierServiceTest</members>
         <members>AccountTriggerHandler</members>
         <members>CasePriorityService</members>
         <members>CasePriorityServiceTest</members>
