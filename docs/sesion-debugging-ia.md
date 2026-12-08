@@ -29,7 +29,7 @@ sf apex run --file scripts/apex/debug-tier-setup.apex
 ```
 
 Ticket en Jira creado con el contenido de la sección **Ticket de referencia** (al final).
-Log de respaldo por si falla el tail en vivo: `docs/sesion-debugging-ia-log.txt`.
+El log **no** está en el repo: se captura en vivo en el paso 2 (carpeta `logs/`, ignorada por git).
 
 ## 1. Conectar el MCP de Jira y leer el ticket
 
@@ -50,14 +50,17 @@ Punto de clase: Claude trae el ticket por MCP; no hace falta copiar/pegar.
 
 ## 2. Reproducir el error y capturar el log
 
-Terminal 1 (deja el log escuchando):
+Terminal 1 (deja el log escuchando y lo guarda en `logs/`):
 
 ```bash
-sf apex tail log --color
+mkdir -p logs
+sf apex tail log | tee logs/tail.log
 ```
 
+(`--color` solo para verlo en pantalla; sin color el archivo queda limpio para Claude.)
+
 > Si sale _"You already have a debug level with that name"_, usar el existente:
-> `sf apex tail log --color --debug-level SFDC_DevConsole`
+> `sf apex tail log --debug-level SFDC_DevConsole | tee logs/tail.log`
 
 Terminal 2:
 
@@ -112,7 +115,7 @@ Punto de clase: la evidencia visual (capturas) + el log técnico = ticket comple
 
 **Prompt (sin skill)**
 
-> Con el ticket `<CLAVE-123>`, el log `docs/sesion-debugging-ia-log.txt` y las capturas: dime clase y línea donde falla, la cadena de llamadas y la causa raíz. Luego dame un plan de corrección (archivos, cambio, tests, comando de deploy) respetando el CLAUDE.md. No modifiques nada.
+> Con el ticket `<CLAVE-123>`, el log `logs/tail.log` y las capturas de `docs/capturas/`: dime clase y línea donde falla, la cadena de llamadas y la causa raíz. Luego dame un plan de corrección (archivos, cambio, tests, comando de deploy) respetando el CLAUDE.md. No modifiques nada.
 
 Lo que debe encontrar: la `SOQL_EXECUTE_BEGIN` de `AccountTierService` (`SELECT Id, Priority FROM Case ...`) no trae `AccountId`, y `CasePriorityService` lo lee en la línea 17 → `EXCEPTION_THROWN`.
 
@@ -122,11 +125,25 @@ Lo que debe encontrar: la `SOQL_EXECUTE_BEGIN` de `AccountTierService` (`SELECT 
 
 Respuesta: probaban la lógica con casos armados en memoria —que sí traen `AccountId`— y el trigger solo con cuentas _sin_ casos. Nunca con datos reales consultados por SOQL.
 
-**Con skill / subagente**: ver propuesta de skill `analizar-bug` (pendiente de crear).
+**Con skill (se crea en vivo en la clase)**
+
+Crear `.claude/skills/analizar-bug/SKILL.md` y luego:
+
+> /analizar-bug <CLAVE-123> logs/tail.log
+
+Resultado: `docs/bugs/<CLAVE-123>-plan.md` con causa raíz y plan. No modifica código.
 
 ## 5. Implementar el fix
 
-**Prompt**
+**Con subagente (se crea en vivo en la clase)**
+
+Crear `.claude/agents/implementador-salesforce.md` (o con `/agents`) y luego:
+
+> Usa el subagente implementador-salesforce con el plan `docs/bugs/<CLAVE-123>-plan.md`.
+
+Punto de clase: el subagente trabaja solo con el plan (contexto aislado) y devuelve el comando de deploy sin ejecutarlo.
+
+**Sin subagente — prompt**
 
 > Implementa el plan aprobado. Agrega el test que habría detectado el bug. Muéstrame el comando de deploy antes de ejecutarlo.
 
