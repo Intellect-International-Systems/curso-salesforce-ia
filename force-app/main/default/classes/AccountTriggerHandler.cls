@@ -5,7 +5,16 @@
  */
 public with sharing class AccountTriggerHandler {
   public void run() {
-    if (!Trigger.isExecuting || !Trigger.isBefore) {
+    if (!Trigger.isExecuting) {
+      return;
+    }
+    if (Trigger.isAfter) {
+      if (Trigger.isUpdate) {
+        onAfterUpdate(
+          (List<Account>) Trigger.new,
+          (Map<Id, Account>) Trigger.oldMap
+        );
+      }
       return;
     }
     if (Trigger.isInsert) {
@@ -35,6 +44,22 @@ public with sharing class AccountTriggerHandler {
     }
     if (!revenueChanged.isEmpty()) {
       AccountRatingService.applyHotRating(revenueChanged);
+    }
+  }
+
+  private void onAfterUpdate(
+    List<Account> newAccounts,
+    Map<Id, Account> oldMap
+  ) {
+    // Solo las cuentas cuyo Tier__c cambió.
+    Set<Id> tierChanged = new Set<Id>();
+    for (Account acc : newAccounts) {
+      if (acc.Tier__c != oldMap.get(acc.Id).Tier__c) {
+        tierChanged.add(acc.Id);
+      }
+    }
+    if (!tierChanged.isEmpty()) {
+      AccountTierService.propagateTierToOpenCases(tierChanged);
     }
   }
 }

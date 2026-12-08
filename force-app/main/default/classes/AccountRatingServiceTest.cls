@@ -117,8 +117,8 @@ private class AccountRatingServiceTest {
     );
 
     Test.startTest();
-    acc.AnnualRevenue = hotThreshold() - 1;
-    update acc;
+    // Solo se envía AnnualRevenue: el acc en memoria aún trae Rating = 'Cold'.
+    update new Account(Id = acc.Id, AnnualRevenue = hotThreshold() - 1);
     Test.stopTest();
 
     Assert.areEqual(
