@@ -1,14 +1,209 @@
 /**
  * Tests de AccountTierService.
- *
- * ⚠ DEMO DE DEBUGGING: tests INCOMPLETOS a propósito. La lógica se prueba con
- * casos armados en memoria (con AccountId) y el trigger solo con cuentas sin
- * casos, por eso pasan y dan cobertura pero no detectan el bug de la SOQL.
- * En la clase se agrega el caso "cuenta con caso abierto" como parte del fix.
+ * Cubren el camino real trigger -> SOQL -> servicio con cuentas que tienen casos
+ * (KAN-1) y la lógica en memoria de casesWithNewPriority.
+ * Lee el CMDT real (sin SeeAllData): las prioridades esperadas salen del mapeo.
  * Generado por IA: requiere revisión humana.
  */
 @IsTest
 private class AccountTierServiceTest {
+  private static final Integer BULK_SIZE = 200;
+
+  private static Map<String, String> mappings() {
+    Map<String, String> priorityByTier = CasePriorityService.getPriorityByTier();
+    for (String tier : new List<String>{ 'Gold', 'Silver', 'Bronze' }) {
+      Assert.isTrue(
+        priorityByTier.containsKey(tier),
+        'Tier_Priority__mdt debe tener mapeo para ' + tier
+      );
+    }
+    return priorityByTier;
+  }
+
+  /** Una prioridad válida distinta de la indicada. */
+  private static String otherThan(String priority) {
+    return priority == 'Low' ? 'High' : 'Low';
+  }
+
+  private static String closedStatus() {
+    return [SELECT ApiName FROM CaseStatus WHERE IsClosed = TRUE LIMIT 1]
+    .ApiName;
+  }
+
+  private static Case buildCase(Id accountId) {
+    return new Case(Subject = 'Test', AccountId = accountId);
+  }
+
+  /** Fuerza la prioridad sin disparar la regla (AccountId no cambia). */
+  private static void setPriority(Id caseId, String priority) {
+    update new Case(Id = caseId, Priority = priority);
+  }
+
+  private static String priorityOf(Id caseId) {
+    return [SELECT Priority FROM Case WHERE Id = :caseId].Priority;
+  }
+
+  @IsTest
+  static void cambioDeTierActualizaCasoAbierto() {
+    // Reproduce KAN-1: cuenta Bronze con caso abierto, cambio a Gold.
+    Map<String, String> priorityByTier = mappings();
+    Account acc = new Account(Name = 'KAN-1', Tier__c = 'Bronze');
+    insert acc;
+    Case c = buildCase(acc.Id);
+    insert c;
+    setPriority(c.Id, otherThan(priorityByTier.get('Gold')));
+
+    Test.startTest();
+    update new Account(Id = acc.Id, Tier__c = 'Gold');
+    Test.stopTest();
+
+    Assert.areEqual(
+      'Gold',
+      [SELECT Tier__c FROM Account WHERE Id = :acc.Id].Tier__c,
+      'La cuenta debe guardarse con el nuevo tier'
+    );
+    Assert.areEqual(
+      priorityByTier.get('Gold'),
+      priorityOf(c.Id),
+      'El caso abierto debe tomar la prioridad de Gold'
+    );
+  }
+
+  @IsTest
+  static void cambioDeTierMasivo200Cuentas() {
+    Map<String, String> priorityByTier = mappings();
+    List<Account> accounts = new List<Account>();
+    for (Integer i = 0; i < BULK_SIZE; i++) {
+      accounts.add(new Account(Name = 'Bulk ' + i, Tier__c = 'Bronze'));
+    }
+    insert accounts;
+    List<Case> cases = new List<Case>();
+    for (Account acc : accounts) {
+      cases.add(buildCase(acc.Id));
+    }
+    insert cases;
+    String startPriority = otherThan(priorityByTier.get('Gold'));
+    for (Case c : cases) {
+      c.Priority = startPriority;
+    }
+    update cases;
+    for (Account acc : accounts) {
+      acc.Tier__c = 'Gold';
+    }
+
+    Test.startTest();
+    Integer queriesBefore = Limits.getQueries();
+    update accounts;
+    Integer queriesUsed = Limits.getQueries() - queriesBefore;
+    Test.stopTest();
+
+    Assert.isTrue(
+      queriesUsed <= 5,
+      'Las SOQL no deben crecer con el volumen; usadas: ' + queriesUsed
+    );
+    for (Case c : [SELECT Priority FROM Case WHERE Id IN :cases]) {
+      Assert.areEqual(
+        priorityByTier.get('Gold'),
+        c.Priority,
+        'Cada caso abierto debe tomar la prioridad de Gold'
+      );
+    }
+  }
+
+  @IsTest
+  static void casoCerradoNoCambia() {
+    Map<String, String> priorityByTier = mappings();
+    Account acc = new Account(Name = 'Cerrado', Tier__c = 'Bronze');
+    insert acc;
+    Case closedCase = buildCase(acc.Id);
+    closedCase.Status = closedStatus();
+    insert closedCase;
+    String before = otherThan(priorityByTier.get('Gold'));
+    setPriority(closedCase.Id, before);
+
+    Test.startTest();
+    update new Account(Id = acc.Id, Tier__c = 'Gold');
+    Test.stopTest();
+
+    Assert.areEqual(
+      before,
+      priorityOf(closedCase.Id),
+      'Un caso cerrado no debe cambiar de prioridad'
+    );
+  }
+
+  @IsTest
+  static void cambioSinTierNoTocaCasos() {
+    Map<String, String> priorityByTier = mappings();
+    Account acc = new Account(Name = 'Gold', Tier__c = 'Gold');
+    insert acc;
+    Case c = buildCase(acc.Id);
+    insert c;
+    String manual = otherThan(priorityByTier.get('Gold'));
+    setPriority(c.Id, manual);
+
+    Test.startTest();
+    update new Account(Id = acc.Id, Name = 'Gold renombrada');
+    Test.stopTest();
+
+    Assert.areEqual(
+      manual,
+      priorityOf(c.Id),
+      'Si Tier__c no cambia, la prioridad manual del caso se respeta'
+    );
+  }
+
+  @IsTest
+  static void tierNuloConservaPrioridad() {
+    mappings();
+    Account acc = new Account(Name = 'Sin tier', Tier__c = 'Bronze');
+    insert acc;
+    Case c = buildCase(acc.Id);
+    insert c;
+    setPriority(c.Id, 'Medium');
+
+    Test.startTest();
+    update new Account(Id = acc.Id, Tier__c = null);
+    Test.stopTest();
+
+    Assert.areEqual(
+      'Medium',
+      priorityOf(c.Id),
+      'Sin tier no hay mapeo: el caso conserva su prioridad'
+    );
+  }
+
+  @IsTest
+  static void variosCasosMismaCuenta() {
+    Map<String, String> priorityByTier = mappings();
+    String silver = priorityByTier.get('Silver');
+    Account acc = new Account(Name = 'Varios', Tier__c = 'Bronze');
+    insert acc;
+    Case openA = buildCase(acc.Id);
+    Case openB = buildCase(acc.Id);
+    Case closedCase = buildCase(acc.Id);
+    closedCase.Status = closedStatus();
+    insert new List<Case>{ openA, openB, closedCase };
+    String closedBefore = otherThan(silver);
+    update new List<Case>{
+      new Case(Id = openA.Id, Priority = 'Low'),
+      new Case(Id = openB.Id, Priority = 'High'),
+      new Case(Id = closedCase.Id, Priority = closedBefore)
+    };
+
+    Test.startTest();
+    update new Account(Id = acc.Id, Tier__c = 'Silver');
+    Test.stopTest();
+
+    Assert.areEqual(silver, priorityOf(openA.Id), 'Abierto A pasa a Silver');
+    Assert.areEqual(silver, priorityOf(openB.Id), 'Abierto B pasa a Silver');
+    Assert.areEqual(
+      closedBefore,
+      priorityOf(closedCase.Id),
+      'El cerrado no cambia'
+    );
+  }
+
   @IsTest
   static void cambioDeTierSinCasosNoFalla() {
     Account acc = new Account(Name = 'Sin casos', Tier__c = 'Bronze');
