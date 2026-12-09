@@ -13,7 +13,7 @@ public with sharing class AccountTierService {
       return;
     }
     List<Case> openCases = [
-      SELECT Id, Priority
+      SELECT Id, AccountId, Priority
       FROM Case
       WHERE AccountId IN :accountIds AND IsClosed = FALSE
     ];
