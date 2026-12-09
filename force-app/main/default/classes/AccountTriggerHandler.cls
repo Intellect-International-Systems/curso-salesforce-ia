@@ -54,7 +54,16 @@ public with sharing class AccountTriggerHandler extends TriggerHandler {
   }
 
   protected override void afterUpdate() {
-    // Sin lógica por ahora. Disponible: newAccounts, newMap, oldAccounts, oldMap.
+    // Solo las cuentas cuyo Tier__c cambió.
+    Set<Id> tierChanged = new Set<Id>();
+    for (Account acc : newAccounts) {
+      if (acc.Tier__c != oldMap.get(acc.Id).Tier__c) {
+        tierChanged.add(acc.Id);
+      }
+    }
+    if (!tierChanged.isEmpty()) {
+      AccountTierService.propagateTierToOpenCases(tierChanged);
+    }
   }
 
   protected override void afterDelete() {
