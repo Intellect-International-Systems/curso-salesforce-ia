@@ -2,9 +2,7 @@
  * Propaga el cambio de Account.Tier__c a la prioridad de los casos abiertos.
  * Reutiliza CasePriorityService (Tier_Priority__mdt) y solo actualiza los casos
  * cuya prioridad cambió. Se llama en contexto after update.
- *
- * ⚠ DEMO DE DEBUGGING: contiene un bug intencional para la sesión de clase.
- * NO fusionar a main tal cual. Ver docs/sesion-debugging-ia.md.
+ * La SOQL trae AccountId porque CasePriorityService lo necesita (KAN-1).
  * Generado por IA: requiere revisión humana.
  */
 public with sharing class AccountTierService {
@@ -13,7 +11,7 @@ public with sharing class AccountTierService {
       return;
     }
     List<Case> openCases = [
-      SELECT Id, Priority
+      SELECT Id, AccountId, Priority
       FROM Case
       WHERE AccountId IN :accountIds AND IsClosed = FALSE
     ];
