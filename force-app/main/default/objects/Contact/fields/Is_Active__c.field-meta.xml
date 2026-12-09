@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Active__c</fullName>
+    <label>Contacto activo</label>
+    <description
+  >Indica si el contacto está activo. Se usa para calcular Contactos activos en la cuenta.</description>
+    <inlineHelpText>Marca si el contacto está activo.</inlineHelpText>
+    <type>Checkbox</type>
+    <defaultValue>true</defaultValue>
+</CustomField>
