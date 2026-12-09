@@ -1,40 +1,38 @@
 /**
- * Handler del trigger de Account: decide qué registros pasan al servicio
- * según el contexto del trigger.
+ * Handler del trigger de Account sobre el framework TriggerHandler
+ * (kevinohara80/sfdc-trigger-framework). El framework detecta el contexto y
+ * llama al método sobrescrito; aquí solo se filtran registros y se delega al servicio.
+ * Bypass: TriggerHandler.bypass('AccountTriggerHandler').
+ *
+ * Variables de contexto disponibles por evento:
+ *   before insert : newAccounts                     (editables, sin Id)
+ *   before update : newAccounts, newMap, oldAccounts, oldMap (newAccounts editables)
+ *   before delete : oldAccounts, oldMap             (solo lectura; addError para bloquear)
+ *   after insert  : newAccounts, newMap             (solo lectura, ya con Id)
+ *   after update  : newAccounts, newMap, oldAccounts, oldMap (solo lectura)
+ *   after delete  : oldAccounts, oldMap             (solo lectura)
+ *   after undelete: newAccounts, newMap             (solo lectura)
  * Generado por IA: requiere revisión humana.
  */
-public with sharing class AccountTriggerHandler {
-  public void run() {
-    if (!Trigger.isExecuting) {
-      return;
-    }
-    if (Trigger.isAfter) {
-      if (Trigger.isUpdate) {
-        onAfterUpdate(
-          (List<Account>) Trigger.new,
-          (Map<Id, Account>) Trigger.oldMap
-        );
-      }
-      return;
-    }
-    if (Trigger.isInsert) {
-      onBeforeInsert((List<Account>) Trigger.new);
-    } else if (Trigger.isUpdate) {
-      onBeforeUpdate(
-        (List<Account>) Trigger.new,
-        (Map<Id, Account>) Trigger.oldMap
-      );
-    }
+public with sharing class AccountTriggerHandler extends TriggerHandler {
+  private List<Account> newAccounts;
+  private Map<Id, Account> newMap;
+  private List<Account> oldAccounts;
+  private Map<Id, Account> oldMap;
+
+  public AccountTriggerHandler() {
+    super();
+    this.newAccounts = (List<Account>) Trigger.new;
+    this.newMap = (Map<Id, Account>) Trigger.newMap;
+    this.oldAccounts = (List<Account>) Trigger.old;
+    this.oldMap = (Map<Id, Account>) Trigger.oldMap;
   }
 
-  private void onBeforeInsert(List<Account> newAccounts) {
+  protected override void beforeInsert() {
     AccountRatingService.applyHotRating(newAccounts);
   }
 
-  private void onBeforeUpdate(
-    List<Account> newAccounts,
-    Map<Id, Account> oldMap
-  ) {
+  protected override void beforeUpdate() {
     // Solo se evalúan las cuentas cuyo AnnualRevenue cambió.
     List<Account> revenueChanged = new List<Account>();
     for (Account acc : newAccounts) {
@@ -47,10 +45,15 @@ public with sharing class AccountTriggerHandler {
     }
   }
 
-  private void onAfterUpdate(
-    List<Account> newAccounts,
-    Map<Id, Account> oldMap
-  ) {
+  protected override void beforeDelete() {
+    // Sin lógica por ahora. Disponible: oldAccounts, oldMap.
+  }
+
+  protected override void afterInsert() {
+    // Sin lógica por ahora. Disponible: newAccounts, newMap.
+  }
+
+  protected override void afterUpdate() {
     // Solo las cuentas cuyo Tier__c cambió.
     Set<Id> tierChanged = new Set<Id>();
     for (Account acc : newAccounts) {
@@ -61,5 +64,13 @@ public with sharing class AccountTriggerHandler {
     if (!tierChanged.isEmpty()) {
       AccountTierService.propagateTierToOpenCases(tierChanged);
     }
+  }
+
+  protected override void afterDelete() {
+    // Sin lógica por ahora. Disponible: oldAccounts, oldMap.
+  }
+
+  protected override void afterUndelete() {
+    // Sin lógica por ahora. Disponible: newAccounts, newMap.
   }
 }

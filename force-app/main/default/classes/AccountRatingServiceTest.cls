@@ -146,6 +146,58 @@ private class AccountRatingServiceTest {
   }
 
   @IsTest
+  static void bypassedHandlerSkipsRatingRule() {
+    Decimal threshold = hotThreshold();
+    Account bypassed = buildAccount('Bypassed', threshold + 1, 'Cold');
+    Account afterBypass = buildAccount('AfterBypass', threshold + 1, 'Cold');
+
+    Test.startTest();
+    TriggerHandler.bypass('AccountTriggerHandler');
+    insert bypassed;
+    TriggerHandler.clearBypass('AccountTriggerHandler');
+    insert afterBypass;
+    Test.stopTest();
+
+    Assert.areEqual(
+      'Cold',
+      reload(bypassed.Id).Rating,
+      'Con el handler en bypass la regla de Rating no se aplica'
+    );
+    Assert.areEqual(
+      'Hot',
+      reload(afterBypass.Id).Rating,
+      'Al quitar el bypass la regla vuelve a aplicarse'
+    );
+  }
+
+  @IsTest
+  static void deleteAndUndeleteKeepRating() {
+    Account acc = buildAccount('DeleteUndelete', hotThreshold() + 1, 'Cold');
+    insert acc;
+
+    Test.startTest();
+    delete acc;
+    Integer activeAfterDelete = [
+      SELECT COUNT()
+      FROM Account
+      WHERE Id = :acc.Id
+    ];
+    undelete acc;
+    Test.stopTest();
+
+    Assert.areEqual(
+      0,
+      activeAfterDelete,
+      'El borrado no debe bloquearse: la cuenta sale de los registros activos'
+    );
+    Assert.areEqual(
+      'Hot',
+      reload(acc.Id).Rating,
+      'Al recuperar la cuenta conserva el Rating Hot que tenía'
+    );
+  }
+
+  @IsTest
   static void bulkInsertAndUpdate200Records() {
     Decimal threshold = hotThreshold();
     List<Account> accounts = new List<Account>();
