@@ -8,6 +8,8 @@
         <members>AccountTierService</members>
         <members>AccountTierServiceTest</members>
         <members>AccountTriggerHandler</members>
+        <members>AccountWonOpportunityService</members>
+        <members>AccountWonOpportunityServiceTest</members>
         <members>CasePriorityService</members>
         <members>CasePriorityServiceTest</members>
         <members>CaseTriggerHandler</members>
