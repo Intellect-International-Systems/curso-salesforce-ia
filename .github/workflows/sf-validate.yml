@@ -1,0 +1,42 @@
+name: Validar despliegue Salesforce
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "force-app/**"
+      - "manifest/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar Salesforce CLI
+        run: npm install -g @salesforce/cli
+
+      - name: Login JWT
+        run: |
+          echo "${{ secrets.SF_JWT_KEY }}" > server.key
+          sf org login jwt \
+            --client-id "${{ secrets.SF_CONSUMER_KEY }}" \
+            --jwt-key-file server.key \
+            --username "${{ secrets.SF_USERNAME }}" \
+            --instance-url "${{ secrets.SF_LOGIN_URL }}" \
+            --alias ci-org
+          rm -f server.key
+
+      - name: Validar (sin desplegar)
+        run: |
+          sf project deploy validate \
+            --manifest manifest/package.xml \
+            --target-org ci-org \
+            --test-level RunLocalTests \
+            --wait 30
