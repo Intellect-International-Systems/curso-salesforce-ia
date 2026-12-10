@@ -79,10 +79,6 @@
         <name>LightningComponentBundle</name>
     </types>
     <types>
-        <members>Stale_Opportunity_Alert</members>
-        <name>CustomNotificationType</name>
-    </types>
-    <types>
         <members>curso_accesoCampos_RatingThreshold</members>
         <name>PermissionSet</name>
     </types>
