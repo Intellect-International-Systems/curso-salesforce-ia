@@ -82,5 +82,9 @@
         <members>curso_accesoCampos_RatingThreshold</members>
         <name>PermissionSet</name>
     </types>
+    <types>
+        <members>Admin</members>
+        <name>Profile</name>
+    </types>
     <version>67.0</version>
 </Package>
