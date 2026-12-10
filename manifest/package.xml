@@ -11,6 +11,9 @@
         <members>CasePriorityService</members>
         <members>CasePriorityServiceTest</members>
         <members>CaseTriggerHandler</members>
+        <members>ContactActiveCountService</members>
+        <members>ContactActiveCountServiceTest</members>
+        <members>ContactTriggerHandler</members>
         <members>TriggerHandler</members>
         <members>TriggerHandler_Test</members>
         <name>ApexClass</name>
@@ -18,10 +21,13 @@
     <types>
         <members>AccountTrigger</members>
         <members>CaseTrigger</members>
+        <members>ContactTrigger</members>
         <name>ApexTrigger</name>
     </types>
     <types>
+        <members>Account.Active_Contacts__c</members>
         <members>Account.Tier__c</members>
+        <members>Contact.Is_Active__c</members>
         <members>Opportunity.Discount__c</members>
         <members>Opportunity.Stale_Alert_Stage__c</members>
         <members>Rating_Threshold__mdt.Min_Annual_Revenue__c</members>
