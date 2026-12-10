@@ -28,6 +28,7 @@
     </types>
     <types>
         <members>Account.Active_Contacts__c</members>
+        <members>Account.Active__c</members>
         <members>Account.Tier__c</members>
         <members>Contact.Is_Active__c</members>
         <members>Opportunity.Discount__c</members>
