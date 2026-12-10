@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Instalar Salesforce CLI
         run: npm install --global @salesforce/cli
@@ -35,7 +35,7 @@ jobs:
             --client-id "${{ secrets.SF_CONSUMER_KEY }}" \
             --jwt-key-file server.key \
             --username "${{ secrets.SF_USERNAME }}" \
-            --instance-url "${{ vars.SF_INSTANCE_URL }}" \
+            --instance-url "${{ secrets.SF_INSTANCE_URL }}" \
             --alias target
           rm -f server.key
 

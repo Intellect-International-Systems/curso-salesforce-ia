@@ -10,6 +10,7 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -17,19 +18,21 @@ jobs:
       - name: Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Instalar Salesforce CLI
         run: npm install -g @salesforce/cli
 
       - name: Login JWT
+        env:
+          SF_JWT_KEY: ${{ secrets.SF_JWT_KEY }}
         run: |
-          echo "${{ secrets.SF_JWT_KEY }}" > server.key
+          echo "$SF_JWT_KEY" > server.key
           sf org login jwt \
             --client-id "${{ secrets.SF_CONSUMER_KEY }}" \
             --jwt-key-file server.key \
             --username "${{ secrets.SF_USERNAME }}" \
-            --instance-url "${{ secrets.SF_LOGIN_URL }}" \
+            --instance-url "${{ secrets.SF_INSTANCE_URL }}" \
             --alias ci-org
           rm -f server.key
 
