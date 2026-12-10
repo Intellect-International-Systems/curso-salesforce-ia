@@ -21,6 +21,7 @@
         <name>ApexTrigger</name>
     </types>
     <types>
+        <members>Account.Active__c</members>
         <members>Account.Tier__c</members>
         <members>Opportunity.Discount__c</members>
         <members>Opportunity.Stale_Alert_Stage__c</members>
