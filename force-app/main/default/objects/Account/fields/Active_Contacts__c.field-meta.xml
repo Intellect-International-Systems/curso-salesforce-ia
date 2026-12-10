@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Active_Contacts__c</fullName>
+    <label>Contactos activos</label>
+    <description
+  >Cantidad de contactos activos de la cuenta. Lo mantiene el trigger de Contact; no editar manualmente.</description>
+    <inlineHelpText
+  >Número de contactos activos de la cuenta (calculado automáticamente).</inlineHelpText>
+    <type>Number</type>
+    <precision>18</precision>
+    <scale>0</scale>
+    <required>false</required>
+    <defaultValue>0</defaultValue>
+</CustomField>
